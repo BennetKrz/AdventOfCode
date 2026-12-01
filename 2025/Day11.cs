@@ -3,6 +3,7 @@ namespace AdventOfCode._2025;
 public class Day11 : AdventBase
 {
     private readonly List<string> input;
+    private const string OUT = "out";
     
     public Day11() : base(2025, 11)
     {
@@ -12,7 +13,7 @@ public class Day11 : AdventBase
     public override long PartOne()
     {
         long count = 0;
-        
+        /*
         const string start = "you";
         Dictionary<string, List<string>> graph = ParseInput();
 
@@ -21,7 +22,7 @@ public class Day11 : AdventBase
 
         while (stack.TryPop(out string key))
         {
-            if (key == "out")
+            if (key == OUT)
             {
                 count++;
                 continue;
@@ -29,7 +30,7 @@ public class Day11 : AdventBase
             var nextPossible = graph[key];
             nextPossible.ForEach(stack.Push);
         }
-        
+        */
         return count;
     }
 
@@ -38,16 +39,7 @@ public class Day11 : AdventBase
         Dictionary<string, List<string>> graph = [];
         foreach (var line in input)
         {
-            var key = line.Split(":")[0];
-            var outputs = line.Split(":")[1].Trim().Split(" ");
-            if (!graph.ContainsKey(key))
-            {
-                graph.Add(key, [.. outputs]);
-            }
-            else
-            {
-                throw new Exception("Unexpected, key should not be a duplicate");
-            }
+            graph.Add(line.Split(":")[0], [.. line.Split(":")[1].Trim().Split(" ")]);
         }
 
         return graph;
@@ -55,6 +47,39 @@ public class Day11 : AdventBase
 
     public override long PartTwo()
     {
-        return long.MinValue;
+        long count = 0;
+        long i = 0;
+        
+        const string start = "svr";
+        Dictionary<string, List<string>> graph = ParseInput();
+
+        Stack<(string, bool, bool)> stack = [];
+        stack.Push((start, false, false));
+
+        while (stack.TryPop(out (string, bool, bool) key))
+        {
+            if (key.Item1 == OUT)
+            {
+                if (key.Item2 && key.Item3)
+                {
+                    count++;
+                }
+                continue;
+            }
+            var nextPossible = graph[key.Item1];
+            var dac = key.Item1 == "dac" || key.Item2;
+            var fft = key.Item1 == "fft" || key.Item3;
+            foreach (var next in nextPossible)
+            {
+                stack.Push((next, dac, fft));
+            }
+
+            if (i++ % 100_000_000 == 0)
+            {
+                Console.WriteLine(i);
+            }
+        }
+        
+        return count;
     }
 }
