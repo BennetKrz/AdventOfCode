@@ -16,6 +16,10 @@
         <LangVersion>preview</LangVersion>
     </PropertyGroup>
 
+    <PropertyGroup>
+        <PublishAot>true</PublishAot>
+    </PropertyGroup>
+
     <ItemGroup>
         <Folder Include="2015\Input\"/>
         <Folder Include="2016\Input\"/>
