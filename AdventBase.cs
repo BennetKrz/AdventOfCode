@@ -54,10 +54,18 @@ public abstract class AdventBase(int year, int day) : IAdventDay
         {
             BaseAddress = new Uri("https://adventofcode.com"),
         };
-        client.DefaultRequestHeaders.Add("cookie", "session=11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111");
+        client.DefaultRequestHeaders.Add("cookie", GetSessionSecret());
 
         Task<string> content = client.GetStringAsync($"/{year}/day/{day}/input");
         content.Wait();
         return content.Result;
+    }
+
+    private string GetSessionSecret()
+    {
+        string sessionSecretFilePath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
+            ? @"..\..\..\session.secret"
+            : "../../../session.secret";
+        return File.Exists(sessionSecretFilePath) ? File.ReadAllText(sessionSecretFilePath) : "session=11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111";
     }
 }
