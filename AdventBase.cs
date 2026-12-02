@@ -1,11 +1,15 @@
-using System.Runtime.InteropServices;
+using System.Runtime.CompilerServices;
 
 namespace AdventOfCode;
 
 public abstract class AdventBase(int year, int day) : IAdventDay
 {
-    private readonly string path = RuntimeInformation.IsOSPlatform(OSPlatform.Windows) ? @$"..\..\..\{year}\Input\day_{day}.txt" 
-        : $"../../../{year}/Input/day_{day}.txt";
+    private static readonly string ProjectRoot = GetProjectRoot();
+
+    private static string GetProjectRoot([CallerFilePath] string sourceFile = "")
+        => Path.GetDirectoryName(sourceFile)!;
+
+    private readonly string path = Path.Combine(ProjectRoot, year.ToString(), "Input", $"day_{day}.txt");
 
     protected string InputOneLine
     {
@@ -44,6 +48,7 @@ public abstract class AdventBase(int year, int day) : IAdventDay
     {
         if (!File.Exists(path))
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllText(path, GetInput());
         }
     }
@@ -63,9 +68,7 @@ public abstract class AdventBase(int year, int day) : IAdventDay
 
     private string GetSessionSecret()
     {
-        string sessionSecretFilePath = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-            ? @"..\..\..\session.secret"
-            : "../../../session.secret";
+        string sessionSecretFilePath = Path.Combine(ProjectRoot, "session.secret");
         return File.Exists(sessionSecretFilePath) ? File.ReadAllText(sessionSecretFilePath) : "session=11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111";
     }
 }

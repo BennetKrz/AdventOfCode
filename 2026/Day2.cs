@@ -36,6 +36,9 @@ public class Day2 : AdventBase
             int d = FindMaxDist(cur, groups, out Position next);
             dist += d;
             groups[next]--;
+            int remaining = groups[next];
+            groups[next] = 0;
+            dist += remaining * 6;
             cur = next;
         }
 
