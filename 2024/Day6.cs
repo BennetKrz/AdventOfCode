@@ -75,6 +75,7 @@ public class Day6 : AdventBase
             Direction.SOUTH => (curPos.x, curPos.y + 1),
             Direction.EAST => (curPos.x + 1, curPos.y),
             Direction.WEST => (curPos.x - 1, curPos.y),
+            _ => throw new ArgumentException("Invalid state"),
         };
         
         if (input[nextPos.y][nextPos.x] == '#')

@@ -105,7 +105,8 @@ public class Day16 : AdventBase
                 ((-1, 0), 1, Direction.West),
                 ((0, 0), 1000, Direction.North),
                 ((0, 0), 1000, Direction.South)
-            ]
+            ],
+            _ => throw new ArgumentException("Invalid state"),
         };
     }
 
