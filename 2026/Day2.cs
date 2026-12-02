@@ -28,13 +28,28 @@ public class Day2 : AdventBase
             .Select(c => c.ToPosition())
             .GroupBy(c => c)
             .ToDictionary(x => x.Key, x => x.Count());
-        int maxDist = groups[Position.Red] * 6 + Distance(Position.Red, Position.Orange) +
-                      (groups[Position.Orange] - 1) * 6 + Distance(Position.Orange, Position.Yellow) +
-                      (groups[Position.Yellow] - 1) * 6 + Distance(Position.Yellow, Position.Green) +
-                      (groups[Position.Green] - 1) * 6 + Distance(Position.Green, Position.Blue) +
-                      (groups[Position.Blue] - 1) * 6 + Distance(Position.Blue, Position.Violet) +
-                      (groups[Position.Violet] - 1) * 6;
-        return maxDist;
+
+        int dist = 0;
+        Position cur = Position.Red;
+        while (groups.Any(x => x.Value > 0))
+        {
+            int d = FindMaxDist(cur, groups, out Position next);
+            dist += d;
+            groups[next]--;
+            cur = next;
+        }
+
+        return dist;
+    }
+
+    private int FindMaxDist(Position cur, Dictionary<Position, int> groups, out Position next)
+    {
+        var max = groups
+            .Where(x => x.Value > 0)
+            .Select(x => (position: x.Key, dist: Distance(cur, x.Key)))
+            .MaxBy(x => x.dist);
+        next = max.position;
+        return max.dist;
     }
 
     private int Distance(Position state, Position next)
