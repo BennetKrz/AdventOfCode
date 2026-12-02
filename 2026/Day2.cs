@@ -22,6 +22,21 @@ public class Day2 : AdventBase
         return dist;
     }
 
+    public override long PartTwo()
+    {
+        var groups = input
+            .Select(c => c.ToPosition())
+            .GroupBy(c => c)
+            .ToDictionary(x => x.Key, x => x.Count());
+        int maxDist = groups[Position.Red] * 6 + Distance(Position.Red, Position.Orange) +
+                      (groups[Position.Orange] - 1) * 6 + Distance(Position.Orange, Position.Yellow) +
+                      (groups[Position.Yellow] - 1) * 6 + Distance(Position.Yellow, Position.Green) +
+                      (groups[Position.Green] - 1) * 6 + Distance(Position.Green, Position.Blue) +
+                      (groups[Position.Blue] - 1) * 6 + Distance(Position.Blue, Position.Violet) +
+                      (groups[Position.Violet] - 1) * 6;
+        return maxDist;
+    }
+
     private int Distance(Position state, Position next)
     {
         if (state == next)
