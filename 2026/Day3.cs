@@ -113,9 +113,9 @@ public class Day3 : AdventBase
         return false;
     }
 
-    record Square(Point p1, Point p2, Point p3, Point p4)
+    record Square(Point P1, Point P2, Point P3, Point P4)
     {
-        private readonly HashSet<Point> points = [p1, p2, p3, p4];
+        private readonly HashSet<Point> points = [P1, P2, P3, P4];
 
         public bool AllDistinct() => points.Distinct().Count() == 4;
         
