@@ -11,7 +11,7 @@ public static class Program
         Console.WriteLine(day.GetType().FullName + ":");
         Console.WriteLine("- - - - - - - - - PART ONE - - - - - - - - -  Starting Stopwatch...");
         var sw = Stopwatch.StartNew();
-        var resultPartOne = day.PartOne();
+        var resultPartOne = 0;//day.PartOne();
         if (resultPartOne != long.MinValue) Console.WriteLine(resultPartOne);
 
         sw.Stop();

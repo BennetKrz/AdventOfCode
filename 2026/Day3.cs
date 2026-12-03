@@ -1,5 +1,3 @@
-using Microsoft.Extensions.FileProviders;
-
 namespace AdventOfCode._2026;
 
 using Point = (int x, int y);
@@ -28,13 +26,10 @@ public class Day3 : AdventBase
                 // Hier jetzt jede Square größe Untersuchen
                 for (int s = 1; s < maxX; s++)
                 {
-                    if (IsSquare(input, (x, y), s, out Square? square))
+                    if (IsSquare(input, (x, y), s, 0, out Square? square))
                     {
-                        Console.WriteLine($"Wanting to add {square!}");
-                        bool r = foundSquares.Add(square!);
-                        Console.WriteLine($"Added: {r}");
+                        foundSquares.Add(square!);
                     }
-                    
                 }
             }
         }
@@ -44,19 +39,42 @@ public class Day3 : AdventBase
 
     public override long PartTwo()
     {
-        return base.PartTwo();
+        HashSet<Square> foundSquares = [];
+        
+        for (int y = 0; y < input.Count; y++)
+        {
+            for (int x = 0; x < input[y].Length; x++)
+            {
+                // Length of square
+                for (int s = 1; s < maxX; s++)
+                {
+                    for (int d = -s; d <= s; d++)
+                    {
+                        if (IsSquare(input, (x, y), s, d, out Square? square))
+                        {
+                            if (square!.AllDistinct())
+                            {
+                                foundSquares.Add(square!);
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        return foundSquares.Count;
     }
 
-    private bool IsSquare(List<string> map, Point curPos, int size, out Square? result)
+    private bool IsSquare(List<string> map, Point curPos, int size, int tilt, out Square? result)
     {
         result = null;
         Point p1 = curPos;
-        Point p2 = (curPos.x, curPos.y + size);
-        Point p3 = (curPos.x + size, curPos.y + size);
-        Point p4 = (curPos.x + size, curPos.y);
+        Point p2 = (curPos.x + tilt, curPos.y + size - 1);
+        Point p3 = (curPos.x + size + tilt - 1, curPos.y + size + (tilt * -1) - 1);
+        Point p4 = (curPos.x + size - 1, curPos.y + (tilt * -1));
 
         HashSet<Point> col = [p1, p2, p3, p4];
-        if (col.Any(x => x.x >= maxX || x.y >= maxY))
+        if (col.Any(x => x.x >= maxX || x.x < 0 || x.y >= maxY || x.y < 0))
         {
             return false;
         }
@@ -73,6 +91,11 @@ public class Day3 : AdventBase
     record Square(Point p1, Point p2, Point p3, Point p4)
     {
         private readonly HashSet<Point> points = [p1, p2, p3, p4];
+
+        public bool AllDistinct()
+        {
+            return points.Distinct().Count() == 4;
+        }
         
         public virtual bool Equals(Square? other)
         {
