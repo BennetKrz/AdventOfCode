@@ -29,9 +29,9 @@ public class Day3 : AdventBase
                 }
                 
                 // Hier jetzt jede Square größe Untersuchen
-                for (int s = 1; s < maxX; s++)
+                for (int size = 1; size < maxX; size++)
                 {
-                    if (IsSquare(input, (x, y), s, 0, out Square? square))
+                    if (IsSquare(input, (x, y), size, 0, out Square? square))
                     {
                         foundSquares.Add(square!);
                     }
@@ -56,7 +56,7 @@ public class Day3 : AdventBase
                 } 
                 
                 // Length of square
-                for (int size = 1; size < maxX; size++)
+                for (int size = 1; size < maxX; size++) // TODO Optimize max - remaining size
                 {
                     for (int tilt = -size; tilt <= size; tilt++)
                     {
