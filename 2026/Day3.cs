@@ -56,13 +56,13 @@ public class Day3 : AdventBase
                 } 
                 
                 // Length of square
-                for (int s = 1; s < maxX; s++)
+                for (int size = 1; size < maxX; size++)
                 {
-                    for (int d = -s; d <= s; d++)
+                    for (int tilt = -size; tilt <= size; tilt++)
                     {
-                        if (IsSquare(input, (x, y), s, d, out Square? square) && square!.AllDistinct())
+                        if (IsSquare(input, (x, y), size, tilt, out Square? square) && square!.AllDistinct())
                         {
-                            foundSquares.Add(square!);
+                            foundSquares.Add(square);
                         }
                     }
                 }
@@ -94,7 +94,11 @@ public class Day3 : AdventBase
             p4 = (curPos.x + size - 1, curPos.y + (tilt * -1));
         }
 
-        HashSet<Point> col = [p1, p2, p3, p4];
+        Span<Point> col = stackalloc Point[4];
+        col[0] = p1;
+        col[1] = p2;
+        col[2] = p3;
+        col[3] = p4;
         if (col.Any(x => x.x >= maxX || x.x < 0 || x.y >= maxY || x.y < 0))
         {
             return false;
@@ -115,7 +119,6 @@ public class Day3 : AdventBase
 
         public bool AllDistinct() => points.Distinct().Count() == 4;
         
-        
         public virtual bool Equals(Square? other)
         {
             if (other is null) return false;
@@ -132,6 +135,38 @@ public class Day3 : AdventBase
             }
 
             return hash;
+        }
+    }
+}
+
+static class SpanExtension
+{
+    extension(Span<Point> collection)
+    {
+        public bool Any(Func<Point, bool> func)
+        {
+            foreach (Point p in collection)
+            {
+                if (func(p))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public bool All(Func<Point, bool> func)
+        {
+            foreach (Point p in collection)
+            {
+                if (!func(p))
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
     }
 }
