@@ -68,10 +68,24 @@ public class Day3 : AdventBase
     private bool IsSquare(List<string> map, Point curPos, int size, int tilt, out Square? result)
     {
         result = null;
-        Point p1 = curPos;
-        Point p2 = (curPos.x + tilt, curPos.y + size - 1);
-        Point p3 = (curPos.x + size + tilt - 1, curPos.y + size + (tilt * -1) - 1);
-        Point p4 = (curPos.x + size - 1, curPos.y + (tilt * -1));
+        Point p1;
+        Point p2;
+        Point p3;
+        Point p4;
+        if (tilt == 0)
+        {
+            p1 = curPos;
+            p2 = (curPos.x, curPos.y + size);
+            p3 = (curPos.x + size, curPos.y + size);
+            p4 = (curPos.x + size, curPos.y);
+        }
+        else
+        {
+            p1 = curPos;
+            p2 = (curPos.x + tilt, curPos.y + size - 1);
+            p3 = (curPos.x + size + tilt - 1, curPos.y + size + (tilt * -1) - 1);
+            p4 = (curPos.x + size - 1, curPos.y + (tilt * -1));
+        }
 
         HashSet<Point> col = [p1, p2, p3, p4];
         if (col.Any(x => x.x >= maxX || x.x < 0 || x.y >= maxY || x.y < 0))
@@ -92,19 +106,25 @@ public class Day3 : AdventBase
     {
         private readonly HashSet<Point> points = [p1, p2, p3, p4];
 
-        public bool AllDistinct()
-        {
-            return points.Distinct().Count() == 4;
-        }
+        public bool AllDistinct() => points.Distinct().Count() == 4;
+        
         
         public virtual bool Equals(Square? other)
         {
+            if (other is null) return false;
+            if (ReferenceEquals(this, other)) return true;
             return other!.points.SetEquals(points);
         }
 
         public override int GetHashCode()
         {
-            return points.GetHashCode();
+            int hash = 0;
+            foreach (Point p in points)
+            {
+                hash ^= p.GetHashCode();
+            }
+
+            return hash;
         }
     }
 }
