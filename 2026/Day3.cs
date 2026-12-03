@@ -23,6 +23,11 @@ public class Day3 : AdventBase
         {
             for (int x = 0; x < input[y].Length; x++)
             {
+                if (input[y][x] != '#')
+                {
+                    continue;
+                }
+                
                 // Hier jetzt jede Square größe Untersuchen
                 for (int s = 1; s < maxX; s++)
                 {
@@ -45,17 +50,19 @@ public class Day3 : AdventBase
         {
             for (int x = 0; x < input[y].Length; x++)
             {
+                if (input[y][x] != '#')
+                {
+                    continue;
+                } 
+                
                 // Length of square
                 for (int s = 1; s < maxX; s++)
                 {
                     for (int d = -s; d <= s; d++)
                     {
-                        if (IsSquare(input, (x, y), s, d, out Square? square))
+                        if (IsSquare(input, (x, y), s, d, out Square? square) && square!.AllDistinct())
                         {
-                            if (square!.AllDistinct())
-                            {
-                                foundSquares.Add(square!);
-                            }
+                            foundSquares.Add(square!);
                         }
                     }
                 }
