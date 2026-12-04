@@ -117,7 +117,7 @@ public class Day3 : AdventBase
     {
         private readonly HashSet<Point> points = [P1, P2, P3, P4];
 
-        public bool AllDistinct() => points.Distinct().Count() == 4;
+        public bool AllDistinct() => points.Count == 4;
         
         public virtual bool Equals(Square? other)
         {
