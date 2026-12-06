@@ -1,5 +1,7 @@
-using System.Collections.Frozen;
 using System.Diagnostics;
+using System.Text;
+
+using Offset = (int x1, int y1, int x2, int y2);
 
 namespace AdventOfCode._2026;
 
@@ -29,6 +31,112 @@ public class Day6 : AdventBase
     public override long PartTwo()
     {
         var graph = ParseInput();
+        var paths = GetCornerPaths(graph);
+
+        long[,] grid = BuildGrid(graph, paths);
+        List<long[,]> grids = BuildsPermutations(grid);
+
+        Offset targetOffsets = GetTargetOffsets();
+        List<Offset> offsets = GetAllOffsets(grids);
+        
+        return base.PartTwo();
+    }
+
+    private List<Offset> GetAllOffsets(List<long[,]> grids)
+    {
+        foreach (var grid in grids)
+        {
+            long posX = 0;
+            long posY = 0;
+            for (int y = 0; y < grid.GetLength(1); y++)
+            {
+                for (int x = 0; x < grid.GetLength(0); x++)
+                {
+                    long cur = grid[y, x];
+                    
+                }
+            }
+        }
+    }
+
+    private (int x1, int y1, int x2, int y2) GetTargetOffsets()
+    {
+        return (47 - 29, 30 - 59, 29 - 56, 59 - 35);
+    }
+
+    private List<long[,]> BuildsPermutations(long[,] grid)
+    {
+        List<long[,]> grids = [grid];
+        long[,] flipped = FlipVertical(grid);
+        grids.Add(flipped);
+        
+        for (int i = 0; i < 3; i++)
+        {
+            grid = RotateClockwise(grid);
+            flipped = RotateClockwise(flipped);
+            grids.Add(grid);
+            grids.Add(flipped);
+        }
+        
+        return grids;
+    }
+
+    private long[,] BuildGrid(Dictionary<long, List<long>> graph, List<(long start, long end, List<long> path)> paths)
+    {
+        var length = (long)Math.Sqrt(graph.SelectMany(x => x.Value).Distinct().Count());
+        long[,] grid = new long[length, length];
+
+        long start = paths[0].start;
+        var startPaths = paths.Where(x => x.start == start).ToList();
+
+        for (int x = 0; x < length; x++)
+        {
+            long target = startPaths[0].path[x];
+            grid[0, x] = target;
+            graph.Remove(target);
+        }
+        
+        for (int y = 0; y < length; y++)
+        {
+            long target = startPaths[1].path[y];
+            grid[y, 0] = target;
+            graph.Remove(target);
+        }
+        
+        for (int x = 1; x < length; x++)
+        {
+            for (int y = 1; y < length; y++)
+            {
+                long cur = grid[y, x];
+                if (cur == 0)
+                {
+                    long neighborX = grid[y, x - 1];
+                    long neighborY = grid[y - 1, x];
+                    long target = FindAdjacent(graph, neighborX, neighborY);
+                    graph.Remove(target);
+                    grid[y, x] = target;
+                }
+            }
+        }
+        
+        return grid;
+    }
+
+    private long FindAdjacent(Dictionary<long, List<long>> graph, long neighborX, long neighborY)
+    {
+        foreach (var key in graph)
+        {
+            if (key.Value.Contains(neighborX) && key.Value.Contains(neighborY))
+            {
+                return key.Key;
+            }
+        }
+
+        throw new UnreachableException();
+    }
+
+    private List<(long start, long end, List<long> path)> GetCornerPaths(Dictionary<long, List<long>> graph)
+    {
         var corners = graph.Where(x => x.Value.Count == 2).ToList();
         var lenght = Math.Sqrt(graph.Select(x => x.Value).SelectMany(x => x).Distinct().Count());
 
@@ -45,19 +153,42 @@ public class Day6 : AdventBase
             }
         }
 
-        paths = paths.Where(x => x.path.Count == lenght).ToList();
-        
-        var p1 = GetPath(graph, corners[0].Key, corners[1].Key);
-        var p2 = GetPath(graph, corners[1].Key, corners[2].Key);
-        
-        return base.PartTwo();
+        return paths.Where(x => x.path.Count == lenght).ToList();
+    }
+
+    private long[,] RotateClockwise(long[,] array)
+    {
+        long[,] newArray = new long[array.GetLength(0), array.GetLength(1)];
+        for (int i = array.GetLength(0) - 1; i >= 0; --i)
+        {
+            for (int j = 0; j < array.GetLength(1); ++j)
+            {
+                newArray[j, array.GetLength(1) - 1 - i] = array[i,j];
+            }
+        }
+
+        return newArray;
+    }
+
+    private long[,] FlipVertical(long[,] array)
+    {
+        long[,] newArray = new long[array.GetLength(0), array.GetLength(1)];
+        for (int x = 0; x < array.GetLength(0); x++)
+        {
+            for (int y = array.GetLength(1) - 1; y >= 0; y--)
+            {
+                newArray[x, array.GetLength(1) - 1 - y] = array[x, y];
+            }
+        }
+
+        return newArray;
     }
 
     private List<long> GetPath(Dictionary<long, List<long>> graph, long start, long target)
     {
         PriorityQueue<(long node, List<long> path), int> queue = new();
         HashSet<long> seen = [start];
-        queue.Enqueue((start, [0]), 0);
+        queue.Enqueue((start, [start]), 0);
 
         while (queue.TryDequeue(out (long node, List<long> path) tuple, out int priority))
         {
@@ -125,5 +256,21 @@ public class Day6 : AdventBase
         }
 
         return graph.ToDictionary(x => x.Key, x => x.Value.ToList());
+    }
+    
+    static void Print(long[,] array)
+    {
+        StringBuilder sb = new();
+        for (int x = 0; x < array.GetLength(0); x++)
+        {
+            for (int y = 0; y < array.GetLength(1); y++)
+            {
+                sb.Append(array[x, y].ToString().PadLeft(5));
+            }
+
+            sb.Append("\n");
+        }
+
+        Console.WriteLine(sb.ToString());
     }
 }
