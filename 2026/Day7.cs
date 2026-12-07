@@ -1,6 +1,4 @@
 using System.Diagnostics;
-using System.Drawing;
-
 using Point = (long x, long y);
 
 namespace AdventOfCode._2026;
@@ -45,9 +43,9 @@ public class Day7 : AdventBase
         {
             var cords = line.Split(" ")[2].Split(",").Select(long.Parse).ToList();
             string other = line.Split("from ")[1];
+
             string nextLine = input.First(x => x.StartsWith(other + " "));
             Point value = GetValueOfLine(nextLine);
-            
             return (value.x + cords[0], value.y + cords[1]);
         }
         
