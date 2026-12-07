@@ -1,5 +1,4 @@
 using System.Diagnostics;
-using System.Text;
 
 using Offset = (long x1, long y1, long x2, long y2, long[,] grid);
 
@@ -8,6 +7,7 @@ namespace AdventOfCode._2026;
 public class Day6 : AdventBase
 {
     private readonly List<string> input;
+    private readonly Offset targetOffset = (47 - 29, 30 - 59, 29 - 56, 59 - 35, null)!;
 
     public Day6() : base(2026, int.Parse(nameof(Day6)[3..]))
     {
@@ -35,37 +35,15 @@ public class Day6 : AdventBase
 
         long[,] grid = BuildGrid(graph, paths);
         List<long[,]> grids = BuildsPermutations(grid);
-
-        Offset targetOffsets = GetTargetOffsets();
         List<Offset> offsets = GetAllOffsets(grids);
 
-        var r = offsets.First(x => x.x1 == targetOffsets.x1 && x.y1 == targetOffsets.y1 && x.x2 == targetOffsets.x2 && x.y2 == targetOffsets.y2);
+        var r = offsets.First(x => x.x1 == targetOffset.x1 && x.y1 == targetOffset.y1 && x.x2 == targetOffset.x2 && x.y2 == targetOffset.y2);
 
-        long offsetX = -1;
-        long offsetY = -1;
-        long resultX = -1;
-        long resultY = -1;
-        for (int x = 0; x < r.grid.GetLength(1); x++)
-        {
-            for (int y = 0; y < r.grid.GetLength(0); y++)
-            {
-                if (grid[y, x] == 1)
-                {
-                    offsetX = x - 47;
-                    offsetY = y - 30;
-                }
-                if (grid[y, x] == 2026)
-                {
-                    resultX = x;
-                    resultY = y;
-                }
-            }
-        }
-
-        resultX -= offsetX;
-        resultY -= offsetY;
-        Console.WriteLine($"Solution X: {resultX} | Y: {resultY}");
-        
+        (long x, long y) offset = grid.Find(1);
+        offset = (offset.x - 47, offset.y - 30);
+        (long x, long y) result = grid.Find(2026);
+        result = (result.x - offset.x, result.y - offset.y);
+        Console.WriteLine($"Solution X: {result.x} | Y: {result.y}");
         
         return base.PartTwo();
     }
@@ -76,42 +54,14 @@ public class Day6 : AdventBase
         
         foreach (var grid in grids)
         {
-            long posX1 = 0;
-            long posY1 = 0;
-            long posX2 = 0;
-            long posY2 = 0;
-            long posX3 = 0;
-            long posY3 = 0;
-            for (int y = 0; y < grid.GetLength(1); y++)
-            {
-                for (int x = 0; x < grid.GetLength(0); x++)
-                {
-                    long cur = grid[y, x];
-                    if (cur == 1)
-                    {
-                        posX1 = x;
-                        posY1 = y;
-                    } else if (cur == 2)
-                    {
-                        posX2 = x;
-                        posY2 = y;
-                    } else if (cur == 3)
-                    {
-                        posX3 = x;
-                        posY3 = y;
-                    }
-                }
-            }
+            (long x, long y) pos1 = grid.Find(1);
+            (long x, long y) pos2 = grid.Find(2);
+            (long x, long y) pos3 = grid.Find(3);
             
-            offsets.Add((posX1 - posX2, posY1 - posY2, posX2 - posX3, posY2 - posY3, grid));
+            offsets.Add((pos1.x - pos2.x, pos1.y - pos2.y, pos2.x - pos3.x, pos2.y - pos3.y, grid));
         }
 
         return offsets;
-    }
-
-    private Offset GetTargetOffsets()
-    {
-        return (47 - 29, 30 - 59, 29 - 56, 59 - 35, null);
     }
 
     private List<long[,]> BuildsPermutations(long[,] grid)
@@ -307,20 +257,26 @@ public class Day6 : AdventBase
 
         return graph.ToDictionary(x => x.Key, x => x.Value.ToList());
     }
-    
-    static void Print(long[,] array)
+}
+
+static class TwoDimArrayExtensions
+{
+    extension(long[,] grid)
     {
-        StringBuilder sb = new();
-        for (int x = 0; x < array.GetLength(0); x++)
+        public (int x, int y) Find(long target)
         {
-            for (int y = 0; y < array.GetLength(1); y++)
+            for (int x = 0; x < grid.GetLength(1); x++)
             {
-                sb.Append(array[x, y].ToString().PadLeft(5));
+                for (int y = 0; y < grid.GetLength(0); y++)
+                {
+                    if (grid[y, x] == target)
+                    {
+                        return (x, y);
+                    }
+                }
             }
 
-            sb.Append("\n");
+            return (-1, -1);
         }
-
-        Console.WriteLine(sb.ToString());
     }
 }
