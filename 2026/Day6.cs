@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text;
 
-using Offset = (int x1, int y1, int x2, int y2);
+using Offset = (long x1, long y1, long x2, long y2, long[,] grid);
 
 namespace AdventOfCode._2026;
 
@@ -38,30 +38,80 @@ public class Day6 : AdventBase
 
         Offset targetOffsets = GetTargetOffsets();
         List<Offset> offsets = GetAllOffsets(grids);
+
+        var r = offsets.First(x => x.x1 == targetOffsets.x1 && x.y1 == targetOffsets.y1 && x.x2 == targetOffsets.x2 && x.y2 == targetOffsets.y2);
+
+        long offsetX = -1;
+        long offsetY = -1;
+        long resultX = -1;
+        long resultY = -1;
+        for (int x = 0; x < r.grid.GetLength(1); x++)
+        {
+            for (int y = 0; y < r.grid.GetLength(0); y++)
+            {
+                if (grid[y, x] == 1)
+                {
+                    offsetX = x - 47;
+                    offsetY = y - 30;
+                }
+                if (grid[y, x] == 2026)
+                {
+                    resultX = x;
+                    resultY = y;
+                }
+            }
+        }
+
+        resultX -= offsetX;
+        resultY -= offsetY;
+        Console.WriteLine($"Solution X: {resultX} | Y: {resultY}");
+        
         
         return base.PartTwo();
     }
 
     private List<Offset> GetAllOffsets(List<long[,]> grids)
     {
+        List<Offset> offsets = [];
+        
         foreach (var grid in grids)
         {
-            long posX = 0;
-            long posY = 0;
+            long posX1 = 0;
+            long posY1 = 0;
+            long posX2 = 0;
+            long posY2 = 0;
+            long posX3 = 0;
+            long posY3 = 0;
             for (int y = 0; y < grid.GetLength(1); y++)
             {
                 for (int x = 0; x < grid.GetLength(0); x++)
                 {
                     long cur = grid[y, x];
-                    
+                    if (cur == 1)
+                    {
+                        posX1 = x;
+                        posY1 = y;
+                    } else if (cur == 2)
+                    {
+                        posX2 = x;
+                        posY2 = y;
+                    } else if (cur == 3)
+                    {
+                        posX3 = x;
+                        posY3 = y;
+                    }
                 }
             }
+            
+            offsets.Add((posX1 - posX2, posY1 - posY2, posX2 - posX3, posY2 - posY3, grid));
         }
+
+        return offsets;
     }
 
-    private (int x1, int y1, int x2, int y2) GetTargetOffsets()
+    private Offset GetTargetOffsets()
     {
-        return (47 - 29, 30 - 59, 29 - 56, 59 - 35);
+        return (47 - 29, 30 - 59, 29 - 56, 59 - 35, null);
     }
 
     private List<long[,]> BuildsPermutations(long[,] grid)
