@@ -5,9 +5,9 @@ namespace AdventOfCode;
 
 public static class Program
 {
-    private static void Main(string[] args)
+    private static void Main()
     {
-        IAdventDay day = new Day6();
+        IAdventDay day = new Day7();
         Console.WriteLine(day.GetType().FullName + ":");
         Console.WriteLine("- - - - - - - - - PART ONE - - - - - - - - -  Starting Stopwatch...");
         var sw = Stopwatch.StartNew();
