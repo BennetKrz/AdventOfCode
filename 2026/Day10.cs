@@ -1,0 +1,113 @@
+using System.Diagnostics;
+using Point = (int x, int y);
+
+namespace AdventOfCode._2026;
+
+public class Day10 : AdventBase
+{
+    private readonly string input;
+    private readonly List<Point> offsets = [(0, 1), (0, -1), (1, 0), (-1, 0)];
+
+    public Day10() : base(2026, int.Parse(nameof(Day10)[3..]))
+    {
+        input = base.InputOneLine;
+    }
+
+    public override long PartOne()
+    {
+        List<(char[,] map, List<Point> starts)> maps = ParseInput();
+
+        long result = 1;
+        foreach (var map in maps)
+        {
+            result *= map.starts.Select(x => FewestInstructionsToShelter(map.map, x)).Sum();
+        }
+
+        return result;
+    }
+
+    private int FewestInstructionsToShelter(char[,] map, Point start)
+    {
+        Point target = map.Find('S');
+
+        PriorityQueue<Point, int> pq = new();
+        pq.Enqueue(start, 0);
+        HashSet<Point> seen = [start];
+
+        while (pq.TryDequeue(out Point cur, out int priority))
+        {
+            var nextPositions = GetNextPositions(map, cur);
+
+            foreach (Point next in nextPositions)
+            {
+                if (seen.Add(next))
+                {
+                    pq.Enqueue(next, priority + 1);
+                    if (map[next.y, next.x] == 'S')
+                    {
+                        return priority + 1;
+                    }
+                }
+            }
+        }
+
+        throw new UnreachableException();
+    }
+
+    private List<Point> GetNextPositions(char[,] map, Point cur)
+    {
+        List<Point> nextPoints = [];
+        
+        foreach (Point offset in offsets)
+        {
+            Point next = (cur.x + offset.x, cur.y + offset.y);
+            if (next.x < 0 || next.x >= map.GetLength(1) || next.y < 0 || next.y >= map.GetLength(0))
+            {
+                continue;
+            }
+
+            char n = map[next.y, next.x];
+            if (n == '#')
+            {
+                continue;
+            }
+            nextPoints.Add(next);
+        }
+
+        return nextPoints;
+    }
+
+    private List<(char[,] map, List<Point> starts)> ParseInput()
+    {
+        List<(char[,] map, List<Point> tarts)> maps = [];
+        var rawMaps = input.Split("\n\n");
+
+        foreach (var rawMap in rawMaps)
+        {
+            List<Point> starts = [];
+            var lines = rawMap.Split("\n");
+            char[,] map = new char[lines.Length,lines[0].Length];
+            
+            for (int y = 0; y < lines.Length; y++)
+            {
+                for (int x = 0; x < lines[y].Length; x++)
+                {
+                    map[y, x] = lines[y][x];
+                    if (lines[y][x] == '@')
+                    {
+                        starts.Add((x, y));
+                    }
+                }
+            }
+            
+            maps.Add((map, starts));
+        }
+        
+        return maps;
+    }
+
+    public override long PartTwo()
+    {
+        return base.PartTwo();
+    }
+}
