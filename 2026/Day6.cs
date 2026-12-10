@@ -1,5 +1,5 @@
 using System.Diagnostics;
-
+using System.Numerics;
 using Offset = (long x1, long y1, long x2, long y2, long[,] grid);
 
 namespace AdventOfCode._2026;
@@ -261,9 +261,9 @@ public class Day6 : AdventBase
 
 static class TwoDimArrayExtensions
 {
-    extension(long[,] grid)
+    extension<T>(T[,] grid) where T : IEqualityOperators<T, T, bool>
     {
-        public (int x, int y) Find(long target)
+        public (int x, int y) Find(T target)
         {
             for (int x = 0; x < grid.GetLength(1); x++)
             {
