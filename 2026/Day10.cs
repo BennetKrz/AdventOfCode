@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Xml;
 using Point = (int x, int y);
 
 namespace AdventOfCode._2026;
@@ -25,18 +26,23 @@ public class Day10 : AdventBase
 
         return result;
     }
+    
+    public override long PartTwo()
+    {
+        List<(char[,] map, List<Point> starts)> maps = ParseInput();
+        long r = FewestInstructionsAll(maps[0].map, maps[0].starts);
+        return long.MinValue;
+    }
 
     private int FewestInstructionsToShelter(char[,] map, Point start)
     {
-        Point target = map.Find('S');
-
         PriorityQueue<Point, int> pq = new();
         pq.Enqueue(start, 0);
         HashSet<Point> seen = [start];
 
         while (pq.TryDequeue(out Point cur, out int priority))
         {
-            var nextPositions = GetNextPositions(map, cur);
+            var nextPositions = GetNextPossiblePositions(map, cur);
 
             foreach (Point next in nextPositions)
             {
@@ -54,7 +60,7 @@ public class Day10 : AdventBase
         throw new UnreachableException();
     }
 
-    private List<Point> GetNextPositions(char[,] map, Point cur)
+    private List<Point> GetNextPossiblePositions(char[,] map, Point cur)
     {
         List<Point> nextPoints = [];
         
@@ -75,6 +81,52 @@ public class Day10 : AdventBase
         }
 
         return nextPoints;
+    }
+
+    private long FewestInstructionsAll(char[,] map, List<Point> starts)
+    {
+        Queue<(List<Point> positions, int prio)> queue = [];
+        queue.Enqueue((starts, 0));
+
+        while (queue.TryDequeue(out var positions))
+        {
+            foreach (Point delta in offsets)
+            {
+                List<Point> nextPositions = GetNextPositions(map, positions.positions, delta);
+                if (nextPositions.All(x => map[x.y, x.x] == 'S'))
+                {
+                    return positions.prio;
+                }
+                queue.Enqueue((nextPositions, positions.prio + 1));
+            }
+        }
+        
+        return -1;
+    }
+
+    private List<Point> GetNextPositions(char[,] map, List<Point> positions, Point delta)
+    {
+        List<Point> validNextPositions = [];
+        foreach (var pos in positions)
+        {
+            Point next = (pos.x + delta.x, pos.y + delta.y);
+            if (next.x < 0 || next.x >= map.GetLength(1) || next.y < 0 || next.y >= map.GetLength(0))
+            {
+                continue;
+            }
+
+            char n = map[next.y, next.x];
+            if (n == '#')
+            {
+                validNextPositions.Add(pos);
+            }
+            else
+            {
+                validNextPositions.Add(next);
+            }
+        }
+
+        return validNextPositions;
     }
 
     private List<(char[,] map, List<Point> starts)> ParseInput()
@@ -104,10 +156,5 @@ public class Day10 : AdventBase
         }
         
         return maps;
-    }
-
-    public override long PartTwo()
-    {
-        return base.PartTwo();
     }
 }
