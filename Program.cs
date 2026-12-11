@@ -7,7 +7,7 @@ public static class Program
 {
     private static void Main()
     {
-        IAdventDay day = new Day10();
+        IAdventDay day = new Day11();
         Console.WriteLine(day.GetType().FullName + ":");
         Console.WriteLine("- - - - - - - - - PART ONE - - - - - - - - -  Starting Stopwatch...");
         var sw = Stopwatch.StartNew();
